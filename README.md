@@ -2,11 +2,11 @@ FULL AI GENERATED PLATFORM at the moment!
 
 Use with extreme caution and at own risk
 
-Now in Polish only
+**Polski** | [English](README.en.md)
 
 # NetQuest
 
-**Praktyczna akademia sieci w przeglądarce** — od pierwszego `ping` do analizy pakietów i konfiguracji routera Cisco. 12 modułów, 40 lekcji, 45 scenariuszy z rozwiązaniami i 140 poleceń w ściągawce. Windows na pierwszym miejscu, obok Linux i Cisco IOS.
+**Praktyczna akademia sieci w przeglądarce — po polsku i po angielsku (przełącznik PL / EN)** — od pierwszego `ping` do analizy pakietów i konfiguracji routera Cisco. 12 modułów, 40 lekcji, 45 scenariuszy z rozwiązaniami i 140 poleceń w ściągawce. Windows na pierwszym miejscu, obok Linux i Cisco IOS. Treści lekcji, moduły, ściągawka i cały interfejs są dostępne w obu językach.
 
 Bez budowania, bez backendu, bez konta i bez zewnętrznych bibliotek. Cała aplikacja to statyczne HTML, CSS i JavaScript, więc działa również po otwarciu `index.html` bezpośrednio z dysku.
 
@@ -19,6 +19,7 @@ Bez budowania, bez backendu, bez konta i bez zewnętrznych bibliotek. Cała apli
 - **Postęp lokalny** — ukończone lekcje, checklisty i motyw zapisywane w `localStorage` (`netquest:v1`). Nic nie jest wysyłane na serwer.
 - **Wyszukiwarka `Ctrl+K`** — przeszukuje tytuły, streszczenia, cele i treść lekcji.
 - **Tryb ciemny i jasny**, widok pełnej ścieżki, spis treści lekcji, responsywny układ i style do druku.
+- **Przełącznik języka PL / EN** — cała treść (moduły, lekcje, rozwiązania, ściągawka) oraz interfejs są przetłumaczone na angielski. Wybrany język zapisuje się w `localStorage`, można go też wymusić parametrem `?lang=en` lub `?lang=pl` w adresie. Postęp i checklisty są wspólne dla obu wersji językowych.
 
 ## Wymagania
 
@@ -68,18 +69,31 @@ netquest/
 │  │  └─ app.css
 │  └─ js/
 │     ├─ icons.js          # ikony SVG i logo
-│     ├─ data.js           # moduły, poziomy, helpery
-│     ├─ content-01.js     # treść modułu 01
+│     ├─ data.js           # moduły, poziomy, helpery (PL)
+│     ├─ content-01.js     # treść modułu 01 (PL)
 │     ├─ …
-│     ├─ content-12.js     # treść modułu 12
-│     ├─ cheatsheet.js     # dane ściągawki
+│     ├─ content-12.js     # treść modułu 12 (PL)
+│     ├─ cheatsheet.js     # dane ściągawki (PL)
+│     ├─ en/
+│     │  ├─ data.en.js             # poziomy i moduły (EN)
+│     │  ├─ content-01.en.js … content-12.en.js  # lekcje (EN)
+│     │  └─ cheatsheet.en.js       # ściągawka (EN)
 │     ├─ store.js          # localStorage: postęp, checklisty, motyw
+│     ├─ i18n.js           # wybór języka PL / EN, podmiana danych, NQ.t()
 │     └─ app.js            # routing, widoki, wyszukiwarka, interakcje
 └─ scripts/
-   └─ validate.js         # walidacja schematu treści
+   └─ validate.js         # walidacja schematu treści PL i EN
 ```
 
-Kolejność ładowania skryptów w `index.html` ma znaczenie: `data.js` musi być przed plikami treści, a `cheatsheet.js`, `store.js` i `app.js` na końcu.
+Kolejność ładowania skryptów w `index.html` ma znaczenie: `data.js` musi być przed plikami treści, najpierw ładowane są dane polskie, potem angielskie (`en/data.en.js`, `en/content-01.en.js`…`en/content-12.en.js`, `en/cheatsheet.en.js`), a na końcu `store.js`, `i18n.js` i `app.js`. `i18n.js` zapamiętuje polskie zestawy danych i podmienia aktywne na angielskie, gdy wybrany jest język EN.
+
+## Język interfejsu (PL / EN)
+
+- Przełącznik `PL | EN` znajduje się w prawym górnym pasku (`.topbar-right`). Kliknięcie zmienia język bez przeładowania strony.
+- Kolejność wyboru języka: parametr `?lang=pl|en` w adresie → `localStorage` (`netquest-lang`) → domyślnie polski.
+- `assets/js/i18n.js` udostępnia `NQ.t(pl, en)` (skrót `T()` w `app.js`), `NQ.lang`, `NQ.isEn` i `NQ.setLang()`, a po zmianie wysyła zdarzenie `nq:langchange`. `app.js` odbudowuje wtedy powłokę, resetuje indeks wyszukiwarki i renderuje aktualny widok.
+- W danych EN pliki `content-NN.en.js` ustawiają `NQ.dataLang = 'en'`, dzięki czemu `NQ.addLessons()` trafia do `NQ.enLessons`. PL i EN mają identyczne identyfikatory lekcji, więc postęp, checklisty i „ostatnio otwierana lekcja” działają wspólnie.
+- Wersję EN można też otworzyć bezpośrednio: `index.html?lang=en`.
 
 ## Jak dodać lub zmienić lekcję
 
@@ -168,6 +182,7 @@ Blok rozwiązania:
 - W ścieżkach Windows podwajaj ukośniki: `C:\\Users\\ty`.
 - Tekst w `html` jest wstawiany jako HTML. Escapuj `<`, `>` i `&`, jeśli mają być widoczne dosłownie.
 - Przykłady dotyczące skanowania, przechwytywania ruchu i firewalli mają charakter edukacyjny. Nie skanuj cudzych sieci bez zgody.
+- Angielskie odpowiedniki lekcji dodajesz w `assets/js/en/content-NN.en.js` (z `NQ.dataLang = 'en'` na początku i na końcu), z tymi samymi `id`, `module`, `level`, `minutes` i kolejnością bloków co w PL. Moduły i poziomy EN są w `assets/js/en/data.en.js`, a ściągawka w `assets/js/en/cheatsheet.en.js`.
 
 ## Ściągawka
 
@@ -198,13 +213,14 @@ Pole `desc` może zawierać proste HTML. `tags` zasila wyszukiwanie obok `cmd` i
 node scripts/validate.js
 ```
 
-Skrypt ładuje `data.js`, wszystkie pliki `content-*.js` i `cheatsheet.js` w piaskownicy Node `vm`, a następnie sprawdza:
+Skrypt ładuje `data.js`, wszystkie pliki `content-*.js`, `cheatsheet.js` oraz wersję angielską (`en/data.en.js`, `en/content-*.en.js`, `en/cheatsheet.en.js`) w piaskownicy Node `vm`, a następnie sprawdza:
 
 - unikalność i format identyfikatorów lekcji,
 - zgodność `module` z listą modułów i `level` z listą poziomów,
 - wymagane pola lekcji i poprawność wszystkich typów bloków,
 - długości wierszy tabel, systemy terminala, tony calloutów,
-- kompletność ściągawki i liczbę poleceń.
+- kompletność ściągawki i liczbę poleceń,
+- dla wersji EN: zgodność liczby modułów, lekcji, bloków, wierszy tabel i poleceń z PL, identyfikatory, poziomy, systemy oraz brak polskich znaków diakrytycznych w tekstach.
 
 Kod wyjścia `1` oznacza błędy; ostrzeżenia nie blokują walidacji.
 
@@ -219,6 +235,7 @@ Kod wyjścia `1` oznacza błędy; ostrzeżenia nie blokują walidacji.
 ## Postęp i dane
 
 - Klucz `netquest:v1` w `localStorage` przechowuje ukończone lekcje, checklisty i motyw.
+- Klucz `netquest-lang` w `localStorage` przechowuje wybrany język (`pl` albo `en`).
 - „Reset postępu” w panelu usuwa tylko dane NetQuest.
 - Tryb prywatny może czyścić dane po zamknięciu okna.
 - Aplikacja nie wysyła żadnych danych i nie wymaga połączenia z internetem (poza samym otwarciem plików lokalnych).

@@ -4,6 +4,7 @@
 
     var NQ = global.NETQUEST = global.NETQUEST || {};
     NQ.lessons = NQ.lessons || [];
+    NQ.enLessons = NQ.enLessons || [];
 
     NQ.levels = {
         start: { label: 'Start', tone: 'start', description: 'Absolutne podstawy — bez założeń' },
@@ -164,7 +165,8 @@
     };
 
     NQ.addLessons = function (list) {
-        list.forEach(function (lesson) { NQ.lessons.push(lesson); });
+        var target = NQ.dataLang === 'en' ? NQ.enLessons : NQ.lessons;
+        list.forEach(function (lesson) { target.push(lesson); });
     };
 
     NQ.plain = function (html) {

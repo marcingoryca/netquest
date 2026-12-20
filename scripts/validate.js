@@ -51,6 +51,12 @@ const contentFiles = fs.readdirSync(jsDir)
 
 contentFiles.forEach(load);
 load('cheatsheet.js');
+load('en/data.en.js');
+fs.readdirSync(path.join(jsDir, 'en'))
+    .filter((name) => /^content-\d{2}\.en\.js$/.test(name))
+    .sort()
+    .forEach((name) => load('en/' + name));
+load('en/cheatsheet.en.js');
 
 const NQ = sandbox.NETQUEST;
 if (!NQ) {
@@ -211,18 +217,109 @@ groups.forEach((group, groupIndex) => {
     });
 });
 
+/* ---------- Wersja angielska (EN) ---------- */
+const PL_DIACRITICS = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/;
+const enModules = NQ.enModules || [];
+const enLevels = NQ.enLevels || {};
+const enLessons = NQ.enLessons || [];
+const enGroups = NQ.enCheatsheet || [];
+
+function checkEnString(value, where) {
+    if (typeof value !== 'string') return;
+    if (PL_DIACRITICS.test(value)) fail('EN ' + where + ': polskie znaki diakrytyczne w tekście.');
+    if (/<\/?(?:strong|code|em|b|i|span)>/.test(value)) {
+        const plain = value.replace(/<\/?(?:strong|code|em|b|i|span)>/g, '');
+        if (/<\/?(?:strong|code|em|b|i|span)>/.test(plain)) fail('EN ' + where + ': uszkodzone tagi HTML.');
+    }
+}
+function walkEn(value, where) {
+    if (typeof value === 'string') { checkEnString(value, where); return; }
+    if (Array.isArray(value)) { value.forEach((item, i) => walkEn(item, where + '[' + i + ']')); return; }
+    if (value && typeof value === 'object') {
+        Object.keys(value).forEach((key) => walkEn(value[key], where + '.' + key));
+    }
+}
+
+if (enModules.length !== modules.length) fail('EN: liczba modułów (' + enModules.length + ') różni się od PL (' + modules.length + ').');
+enModules.forEach((module, index) => {
+    const pl = modules[index];
+    if (!pl || pl.id !== module.id) fail('EN: moduł nr ' + (index + 1) + ' ma inne id niż w PL.');
+    if (enLevels[module.level] == null) fail('EN: moduł ' + module.id + ' ma nieznany poziom "' + module.level + '".');
+    ['title', 'tagline', 'description', 'outcome'].forEach((key) => {
+        if (!module[key]) fail('EN: moduł ' + module.id + ' — brak pola ' + key + '.');
+    });
+    walkEn(module, 'moduł ' + module.id);
+});
+levels.forEach((key) => {
+    if (!enLevels[key]) fail('EN: brak poziomu "' + key + '".');
+    else {
+        if (!enLevels[key].label || !enLevels[key].description) fail('EN: poziom "' + key + '" bez etykiety lub opisu.');
+        walkEn(enLevels[key], 'poziom ' + key);
+    }
+});
+
+if (enLessons.length !== lessons.length) fail('EN: liczba lekcji (' + enLessons.length + ') różni się od PL (' + lessons.length + ').');
+const plLessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+const enSeen = new Set();
+enLessons.forEach((lesson) => {
+    const where = 'EN ' + (lesson.id || '(brak id)');
+    if (!plLessonById.has(lesson.id)) fail(where + ': nieznana lekcja (brak odpowiednika PL).');
+    if (enSeen.has(lesson.id)) fail(where + ': zduplikowany identyfikator.');
+    enSeen.add(lesson.id);
+    const pl = plLessonById.get(lesson.id);
+    if (pl) {
+        if (pl.module !== lesson.module) fail(where + ': inny moduł niż w PL.');
+        if (pl.level !== lesson.level) fail(where + ': inny poziom niż w PL.');
+        if (pl.minutes !== lesson.minutes) fail(where + ': inna liczba minut niż w PL.');
+        if ((pl.blocks || []).length !== (lesson.blocks || []).length) {
+            fail(where + ': liczba bloków (' + (lesson.blocks || []).length + ') różni się od PL (' + (pl.blocks || []).length + ').');
+        } else {
+            (lesson.blocks || []).forEach((block, index) => {
+                const pb = pl.blocks[index];
+                if (block.kind !== pb.kind) fail(where + ' / blok ' + (index + 1) + ': inny rodzaj niż w PL (' + block.kind + ' vs ' + pb.kind + ').');
+                if (block.kind === 'terminal' && (block.entries || []).length !== (pb.entries || []).length) {
+                    fail(where + ' / blok ' + (index + 1) + ': inna liczba wpisów terminala niż w PL.');
+                }
+                if (block.kind === 'table' && Array.isArray(pb.rows)) {
+                    if (!Array.isArray(block.rows) || block.rows.length !== pb.rows.length) fail(where + ' / blok ' + (index + 1) + ': inna liczba wierszy tabeli niż w PL.');
+                }
+            });
+        }
+    }
+    if (!lesson.title || !lesson.summary || !lesson.lead) fail(where + ': brak tytułu, streszczenia lub leadu.');
+    if (!Array.isArray(lesson.objectives) || !lesson.objectives.length) fail(where + ': brak celów lekcji.');
+    if (!Array.isArray(lesson.blocks) || !lesson.blocks.length) fail(where + ': brak bloków treści.');
+    walkEn(lesson, where);
+});
+
+if (enGroups.length !== groups.length) fail('EN: liczba grup ściągawki (' + enGroups.length + ') różni się od PL (' + groups.length + ').');
+enGroups.forEach((group, groupIndex) => {
+    const pg = groups[groupIndex];
+    if (!group.title) fail('EN: grupa ściągawki ' + (groupIndex + 1) + ' bez tytułu.');
+    if (!Array.isArray(group.items) || !group.items.length) fail('EN: grupa ściągawki ' + (groupIndex + 1) + ' bez poleceń.');
+    if (pg && Array.isArray(pg.items) && Array.isArray(group.items)) {
+        if (pg.items.length !== group.items.length) fail('EN: grupa "' + group.title + '" ma inną liczbę poleceń niż PL.');
+        group.items.forEach((item, itemIndex) => {
+            const pi = (pg.items || [])[itemIndex];
+            if (!item || !item.cmd || !item.desc) fail('EN: ściągawka / grupa ' + (groupIndex + 1) + ' / polecenie ' + (itemIndex + 1) + ': brak cmd lub desc.');
+            if (pi && item && pi.os !== item.os) fail('EN: ściągawka / ' + item.cmd + ': inny system niż w PL.');
+        });
+    }
+    walkEn(group, 'ściągawka / grupa ' + (groupIndex + 1));
+});
+
 const totalMinutes = lessons.reduce((sum, lesson) => sum + (lesson.minutes || 0), 0);
 const blockCount = lessons.reduce((sum, lesson) => sum + (lesson.blocks || []).length, 0);
 const solutionCount = lessons.reduce((sum, lesson) => sum + (lesson.blocks || []).filter((b) => b.kind === 'solution').length, 0);
 
 console.log('NetQuest — raport walidacji');
-console.log('  moduły:        ' + modules.length);
-console.log('  lekcje:        ' + lessons.length);
+console.log('  moduły:        ' + modules.length + ' PL / ' + enModules.length + ' EN');
+console.log('  lekcje:        ' + lessons.length + ' PL / ' + enLessons.length + ' EN');
 console.log('  bloki treści:  ' + blockCount);
 console.log('  rozwiązania:   ' + solutionCount);
-console.log('  polecenia:     ' + commandCount);
+console.log('  polecenia:     ' + commandCount + ' PL / ' + enGroups.reduce((sum, g) => sum + (g.items || []).length, 0) + ' EN');
 console.log('  czas lekcji:   ' + totalMinutes + ' min (~' + Math.round(totalMinutes / 60) + ' h)');
-console.log('  pliki treści:  ' + contentFiles.length);
+console.log('  pliki treści:  ' + contentFiles.length + ' PL + ' + contentFiles.length + ' EN');
 
 if (warnings.length) {
     console.log('\nOstrzeżenia (' + warnings.length + '):');

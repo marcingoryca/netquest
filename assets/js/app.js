@@ -5,6 +5,7 @@
     var NQ = window.NETQUEST;
     var I = window.NQIcons;
     var Store = NQ.Store;
+    function T(pl, en) { return NQ.t ? NQ.t(pl, en) : pl; }
     var app = document.getElementById('app');
     var toastEl = document.getElementById('toast');
     var toastTimer = null;
@@ -14,10 +15,15 @@
 
     var OS_META = {
         powershell: { title: 'Windows PowerShell', prompt: 'PS C:\\>', tag: 'Windows' },
-        cmd: { title: 'Windows — cmd.exe', prompt: 'C:\\Users\\ty>', tag: 'cmd' },
+        cmd: { title: 'Windows — cmd.exe', prompt: 'PS C:\\>', tag: 'cmd' },
         linux: { title: 'Linux — bash', prompt: '$', tag: 'Linux' },
         ios: { title: 'Cisco IOS', prompt: 'Router>', tag: 'IOS' }
     };
+
+    function osPrompt(meta) {
+        if (meta === OS_META.cmd) return T('C:\\Users\\ty>', 'C:\\Users\\you>');
+        return meta.prompt;
+    }
 
     /* ---------- Pomocnicze ---------- */
     function esc(value) { return NQ.escape(value); }
@@ -34,7 +40,7 @@
     function copyText(text) {
         if (navigator.clipboard && window.isSecureContext) {
             return navigator.clipboard.writeText(text).then(function () {
-                toast('Skopiowano do schowka');
+                toast(T('Skopiowano do schowka', 'Copied to clipboard'));
             }).catch(function () { fallbackCopy(text); });
         }
         fallbackCopy(text);
@@ -49,8 +55,8 @@
         area.style.top = '-1000px';
         document.body.appendChild(area);
         area.select();
-        try { document.execCommand('copy'); toast('Skopiowano do schowka'); }
-        catch (error) { toast('Nie udało się skopiować'); }
+        try { document.execCommand('copy'); toast(T('Skopiowano do schowka', 'Copied to clipboard')); }
+        catch (error) { toast(T('Nie udało się skopiować', 'Could not copy')); }
         document.body.removeChild(area);
     }
 
@@ -87,30 +93,30 @@
         return '' +
             '<div class="shell" id="shell">' +
                 '<div class="scrim" data-scrim></div>' +
-                '<aside class="sidebar" aria-label="Nawigacja">' +
+                '<aside class="sidebar" aria-label="' + esc(T('Nawigacja', 'Navigation')) + '">' +
                     '<a class="brand" href="#/">' + I.logo() +
                         '<span class="brand-text"><span class="brand-name">Net<em>Quest</em></span>' +
-                        '<span class="brand-tag">Akademia sieci</span></span>' +
+                        '<span class="brand-tag">' + esc(T('Akademia sieci', 'Network academy')) + '</span></span>' +
                     '</a>' +
                     '<div class="side-scroll">' +
-                        '<div class="nav-section">Nauka</div>' +
+                        '<div class="nav-section">' + esc(T('Nauka', 'Learn')) + '</div>' +
                         '<nav class="nav" data-nav-main>' +
-                            navLink('#/', 'Pulpit', 'dashboard', 'dashboard') +
-                            navLink('#/sciezka', 'Ścieżka nauki', 'path', 'path') +
-                            navLink('#/sciaga', 'Ściągawka poleceń', 'terminal', 'cheatsheet') +
+                            navLink('#/', T('Pulpit', 'Dashboard'), 'dashboard', 'dashboard') +
+                            navLink('#/sciezka', T('Ścieżka nauki', 'Learning path'), 'path', 'path') +
+                            navLink('#/sciaga', T('Ściągawka poleceń', 'Command cheatsheet'), 'terminal', 'cheatsheet') +
                         '</nav>' +
-                        '<div class="nav-section">Moduły</div>' +
+                        '<div class="nav-section">' + esc(T('Moduły', 'Modules')) + '</div>' +
                         '<nav class="nav" data-nav-modules></nav>' +
                     '</div>' +
                     '<div class="sidebar-foot">' +
                         '<div class="side-progress">' +
-                            '<div class="side-progress-head"><span>Twój postęp</span><strong data-side-pct>0%</strong></div>' +
+                            '<div class="side-progress-head"><span>' + esc(T('Twój postęp', 'Your progress')) + '</span><strong data-side-pct>0%</strong></div>' +
                             '<div class="progress"><span class="progress-fill" data-side-bar style="width:0%"></span></div>' +
-                            '<div class="side-progress-foot"><span data-side-count>0 / 0 lekcji</span><span data-side-time>0 min</span></div>' +
+                            '<div class="side-progress-foot"><span data-side-count>' + esc(T('0 / 0 lekcji', '0 / 0 lessons')) + '</span><span data-side-time>0 min</span></div>' +
                         '</div>' +
                         '<div class="side-actions">' +
-                            '<button class="side-reset" type="button" data-reset>Resetuj postęp</button>' +
-                            '<button class="icon-btn" type="button" data-theme-toggle aria-label="Przełącz motyw">' + icon('moon') + '</button>' +
+                            '<button class="side-reset" type="button" data-reset>' + esc(T('Resetuj postęp', 'Reset progress')) + '</button>' +
+                            '<button class="icon-btn" type="button" data-theme-toggle aria-label="' + esc(T('Przełącz motyw', 'Toggle theme')) + '">' + icon('moon') + '</button>' +
                         '</div>' +
                         '<div class="side-version">v1.0 · Windows · Linux · IOS</div>' +
                     '</div>' +
@@ -118,14 +124,18 @@
                 '<div class="workspace">' +
                     '<header class="topbar">' +
                         '<div class="topbar-left">' +
-                            '<button class="icon-btn menu-btn" type="button" data-menu aria-label="Otwórz menu">' + icon('menu') + '</button>' +
+                            '<button class="icon-btn menu-btn" type="button" data-menu aria-label="' + esc(T('Otwórz menu', 'Open menu')) + '">' + icon('menu') + '</button>' +
                             '<div class="crumbs" data-crumbs></div>' +
                         '</div>' +
                         '<div class="topbar-right">' +
-                            '<button class="search-trigger" type="button" data-search aria-label="Szukaj lekcji, poleceń… Ctrl K">' +
-                                icon('search') + '<span>Szukaj lekcji, poleceń…</span> <span class="kbd">Ctrl K</span>' +
+                            '<div class="lang-switch" role="group" aria-label="' + esc(T('Język', 'Language')) + '">' +
+                                '<button class="lang-btn" type="button" data-lang-btn="pl" aria-pressed="' + (NQ.lang === 'pl' ? 'true' : 'false') + '">PL</button>' +
+                                '<button class="lang-btn" type="button" data-lang-btn="en" aria-pressed="' + (NQ.lang === 'en' ? 'true' : 'false') + '">EN</button>' +
+                            '</div>' +
+                            '<button class="search-trigger" type="button" data-search aria-label="' + esc(T('Szukaj lekcji, poleceń… Ctrl K', 'Search lessons, commands… Ctrl K')) + '">' +
+                                icon('search') + '<span>' + esc(T('Szukaj lekcji, poleceń…', 'Search lessons, commands…')) + '</span> <span class="kbd">Ctrl K</span>' +
                             '</button>' +
-                            '<button class="icon-btn" type="button" data-theme-toggle aria-label="Przełącz motyw">' + icon('moon') + '</button>' +
+                            '<button class="icon-btn" type="button" data-theme-toggle aria-label="' + esc(T('Przełącz motyw', 'Toggle theme')) + '">' + icon('moon') + '</button>' +
                         '</div>' +
                     '</header>' +
                     '<main id="main" class="main" tabindex="-1"></main>' +
@@ -150,7 +160,7 @@
             return '<a class="nav-module" href="#/modul/' + module.id + '" data-module="' + module.id + '">' +
                 '<span class="nav-num">' + module.num + '</span>' +
                 '<span class="nav-module-title">' + esc(module.title) + '</span>' +
-                '<span class="nav-dots" title="' + done + ' z ' + lessons.length + '">' + dots + '</span>' +
+                '<span class="nav-dots" title="' + esc(T(done + ' z ' + lessons.length, done + ' of ' + lessons.length)) + '">' + dots + '</span>' +
             '</a>';
         }).join('');
     }
@@ -163,7 +173,7 @@
         var time = document.querySelector('[data-side-time]');
         if (pct) pct.textContent = stats.percent + '%';
         if (bar) bar.style.width = stats.percent + '%';
-        if (count) count.textContent = stats.done + ' / ' + stats.total + ' lekcji';
+        if (count) count.textContent = T(stats.done + ' / ' + stats.total + ' lekcji', stats.done + ' / ' + stats.total + ' lessons');
         if (time) time.textContent = Math.round(stats.minutesDone) + ' min';
         renderSidebarModules();
         updateActiveNav();
@@ -193,7 +203,7 @@
         var theme = document.documentElement.getAttribute('data-theme');
         document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
             button.innerHTML = icon(theme === 'light' ? 'sun' : 'moon');
-            button.setAttribute('aria-label', theme === 'light' ? 'Włącz ciemny motyw' : 'Włącz jasny motyw');
+            button.setAttribute('aria-label', theme === 'light' ? T('Włącz ciemny motyw', 'Switch to dark theme') : T('Włącz jasny motyw', 'Switch to light theme'));
         });
     }
 
@@ -218,11 +228,11 @@
         var body = entries.map(function (entry) {
             var cmd = typeof entry === 'string' ? entry : (entry.cmd || '');
             var out = typeof entry === 'string' ? '' : (entry.out || '');
-            var prompt = typeof entry === 'string' ? meta.prompt : (entry.prompt || meta.prompt);
+            var prompt = typeof entry === 'string' ? osPrompt(meta) : (entry.prompt || osPrompt(meta));
             return '<div class="term-entry">' +
                 '<div class="term-cmd"><span class="term-prompt">' + esc(prompt) + '</span>' +
                     '<code>' + esc(cmd) + '</code>' +
-                    '<button class="term-copy" type="button" data-copy-cmd aria-label="Kopiuj polecenie">' + icon('copy') + '</button>' +
+                    '<button class="term-copy" type="button" data-copy-cmd aria-label="' + esc(T('Kopiuj polecenie', 'Copy command')) + '">' + icon('copy') + '</button>' +
                 '</div>' +
                 (out ? '<pre class="term-out">' + esc(out) + '</pre>' : '') +
             '</div>';
@@ -230,7 +240,7 @@
         return '<div class="term' + (compact ? ' term-compact' : '') + '">' +
             '<div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span>' +
                 '<span class="term-title">' + esc(barTitle) + '</span>' +
-                '<button class="term-copy" type="button" data-copy-term aria-label="Kopiuj wszystkie polecenia">' + icon('copy') + '<span>Kopiuj</span></button>' +
+                '<button class="term-copy" type="button" data-copy-term aria-label="' + esc(T('Kopiuj wszystkie polecenia', 'Copy all commands')) + '">' + icon('copy') + '<span>' + esc(T('Kopiuj', 'Copy')) + '</span></button>' +
             '</div>' +
             '<div class="term-body">' + body + '</div>' +
             (block.note ? '<div class="term-foot">' + block.note + '</div>' : '') +
@@ -269,8 +279,8 @@
             var entries = block.entries && block.entries.length ? renderTerminal({ os: block.os, entries: block.entries, title: block.termTitle }) : '';
             inner = '<details class="solution">' +
                 '<summary><span class="solution-badge">' + icon('bulb') + '</span>' +
-                    '<span class="solution-title">' + esc(block.title || 'Rozwiązanie') + '</span>' +
-                    '<span class="solution-hint">Pokaż rozwiązanie</span>' + icon('chevronDown', 'chev') +
+                    '<span class="solution-title">' + esc(block.title || T('Rozwiązanie', 'Solution')) + '</span>' +
+                    '<span class="solution-hint">' + esc(T('Pokaż rozwiązanie', 'Show solution')) + '</span>' + icon('chevronDown', 'chev') +
                 '</summary>' +
                 '<div class="solution-body">' +
                     (block.intro ? '<div class="solution-intro">' + block.intro + '</div>' : '') +
@@ -283,7 +293,7 @@
             var saved = (block.items || []).map(function (item, i) { return checks[i] ? ' checked' : ''; });
             var doneCount = saved.filter(Boolean).length;
             inner = '<div class="checklist" data-checklist="' + lesson.id + '">' +
-                '<div class="checklist-head"><span class="checklist-title">' + icon('flag') + esc(block.title || 'Checklista') + '</span>' +
+                '<div class="checklist-head"><span class="checklist-title">' + icon('flag') + esc(block.title || T('Checklista', 'Checklist')) + '</span>' +
                 '<span class="checklist-count" data-check-count>' + doneCount + ' / ' + (block.items || []).length + '</span></div>' +
                 '<div class="checklist-items">' +
                     (block.items || []).map(function (item, i) {
@@ -306,10 +316,10 @@
             if (!block.title) return '';
             return '<a href="#blk-' + lesson.id + '-' + index + '" data-target="blk-' + lesson.id + '-' + index + '">' + NQ.plain(block.title) + '</a>';
         }).join('');
-        return '<aside class="toc" aria-label="W tej lekcji">' +
-            '<div class="toc-label">W tej lekcji</div>' +
+        return '<aside class="toc" aria-label="' + esc(T('W tej lekcji', 'In this lesson')) + '">' +
+            '<div class="toc-label">' + esc(T('W tej lekcji', 'In this lesson')) + '</div>' +
             '<nav>' + links + '</nav>' +
-            '<div class="lesson-progress-note">Postęp zapisuje się lokalnie w przeglądarce. Możesz wrócić do lekcji w dowolnym momencie.</div>' +
+            '<div class="lesson-progress-note">' + esc(T('Postęp zapisuje się lokalnie w przeglądarce. Możesz wrócić do lekcji w dowolnym momencie.', 'Progress is saved locally in your browser. You can return to the lesson at any time.')) + '</div>' +
         '</aside>';
     }
 
@@ -319,15 +329,15 @@
         var next = Store.nextLesson();
         var last = Store.lastLesson();
         var cta = stats.done > 0 && next ? next : (NQ.lessons[0] || null);
-        var ctaLabel = stats.done > 0 ? 'Kontynuuj naukę' : 'Zacznij od fundamentów';
+        var ctaLabel = stats.done > 0 ? T('Kontynuuj naukę', 'Continue learning') : T('Zacznij od fundamentów', 'Start with the basics');
         var ctaSub = cta ? cta.title : '';
 
         var heroTerm = renderTerminal({
             os: 'cmd',
             title: 'Windows — cmd.exe',
             entries: [
-                { cmd: 'ping -n 3 1.1.1.1', out: 'Odpowiedź z 1.1.1.1: bajtów=32 czas=11ms TTL=57\nOdpowiedź z 1.1.1.1: bajtów=32 czas=10ms TTL=57\nOdpowiedź z 1.1.1.1: bajtów=32 czas=11ms TTL=57\n\nStatystyka Ping dla 1.1.1.1:\n    Pakiety: Wysłano = 3, Odebrano = 3, Utracone = 0 (0% utraty),' },
-                { cmd: 'tracert -d -h 5 1.1.1.1', out: '  1    2 ms    1 ms    1 ms  192.168.1.1\n  2    9 ms    8 ms    9 ms  10.0.0.1\n  3   11 ms   10 ms   11 ms  1.1.1.1\nŚledzenie zakończone.' }
+                { cmd: 'ping -n 3 1.1.1.1', out: T('Odpowiedź z 1.1.1.1: bajtów=32 czas=11ms TTL=57\nOdpowiedź z 1.1.1.1: bajtów=32 czas=10ms TTL=57\nOdpowiedź z 1.1.1.1: bajtów=32 czas=11ms TTL=57\n\nStatystyka Ping dla 1.1.1.1:\n    Pakiety: Wysłano = 3, Odebrano = 3, Utracone = 0 (0% utraty),', 'Reply from 1.1.1.1: bytes=32 time=11ms TTL=57\nReply from 1.1.1.1: bytes=32 time=10ms TTL=57\nReply from 1.1.1.1: bytes=32 time=11ms TTL=57\n\nPing statistics for 1.1.1.1:\n    Packets: Sent = 3, Received = 3, Lost = 0 (0% loss),') },
+                { cmd: 'tracert -d -h 5 1.1.1.1', out: T('  1    2 ms    1 ms    1 ms  192.168.1.1\n  2    9 ms    8 ms    9 ms  10.0.0.1\n  3   11 ms   10 ms   11 ms  1.1.1.1\nŚledzenie zakończone.', '  1    2 ms    1 ms    1 ms  192.168.1.1\n  2    9 ms    8 ms    9 ms  10.0.0.1\n  3   11 ms   10 ms   11 ms  1.1.1.1\nTrace complete.') }
             ]
         }, true);
 
@@ -338,7 +348,7 @@
             return '<a class="module-card" href="#/modul/' + module.id + '" style="' + moduleColorStyle(module) + '">' +
                 '<div class="module-card-top">' +
                     '<span class="module-icon">' + icon(module.icon) + '</span>' +
-                    '<span class="module-num">MODUŁ <strong>' + module.num + '</strong></span>' +
+                    '<span class="module-num">' + esc(T('MODUŁ', 'MODULE')) + ' <strong>' + module.num + '</strong></span>' +
                 '</div>' +
                 '<h3>' + esc(module.title) + '</h3>' +
                 '<div class="module-tagline">' + esc(module.tagline) + '</div>' +
@@ -352,79 +362,83 @@
         return '<div class="view">' +
             '<section class="hero">' +
                 '<div class="hero-copy">' +
-                    '<span class="eyebrow">' + icon('sparkles') + 'Od pierwszego ping do analizy pakietów</span>' +
-                    '<h1>Zrozum sieć.<br><span class="accent">Przestań zgadywać.</span></h1>' +
-                    '<p class="hero-lead">Praktyczna akademia sieci: <strong>Windows, Linux i routery IOS</strong>. ' +
+                    '<span class="eyebrow">' + icon('sparkles') + esc(T('Od pierwszego ping do analizy pakietów', 'From the first ping to packet analysis')) + '</span>' +
+                    '<h1>' + T('Zrozum sieć.<br><span class="accent">Przestań zgadywać.</span>', 'Understand the network.<br><span class="accent">Stop guessing.</span>') + '</h1>' +
+                    '<p class="hero-lead">' + T('Praktyczna akademia sieci: <strong>Windows, Linux i routery IOS</strong>. ' +
                         'Prawdziwe wyniki terminala, wyjaśnione krok po kroku i gotowe rozwiązania scenariuszy. ' +
-                        'Bez quizów z komend — uczysz się czytać sieć.</p>' +
+                        'Bez quizów z komend — uczysz się czytać sieć.</p>',
+                        'A hands-on network academy: <strong>Windows, Linux and Cisco IOS routers</strong>. ' +
+                        'Real terminal output explained step by step, plus ready-made scenario solutions. ' +
+                        'No command quizzes — you learn to read the network.</p>') +
                     '<div class="hero-actions">' +
                         '<a class="btn btn-primary" href="#/lekcja/' + (cta ? cta.id : '') + '">' + icon('arrowRight') + esc(ctaLabel) + '</a>' +
-                        '<a class="btn btn-ghost" href="#/sciaga">' + icon('terminal') + 'Ściągawka poleceń</a>' +
+                        '<a class="btn btn-ghost" href="#/sciaga">' + icon('terminal') + esc(T('Ściągawka poleceń', 'Command cheatsheet')) + '</a>' +
                     '</div>' +
                     '<div class="hero-meta">' +
-                        '<span>' + icon('bookOpen') + stats.total + ' lekcji</span>' +
-                        '<span>' + icon('layers') + NQ.modules.length + ' modułów</span>' +
-                        '<span>' + icon('clock') + '≈ ' + Math.round(stats.minutes / 60) + ' h materiału</span>' +
-                        '<span>' + icon('shield') + 'teoria + rozwiązania</span>' +
+                        '<span>' + icon('bookOpen') + esc(T(stats.total + ' lekcji', stats.total + ' lessons')) + '</span>' +
+                        '<span>' + icon('layers') + esc(T(NQ.modules.length + ' modułów', NQ.modules.length + ' modules')) + '</span>' +
+                        '<span>' + icon('clock') + esc(T('≈ ' + Math.round(stats.minutes / 60) + ' h materiału', '≈ ' + Math.round(stats.minutes / 60) + ' h of material')) + '</span>' +
+                        '<span>' + icon('shield') + esc(T('teoria + rozwiązania', 'theory + solutions')) + '</span>' +
                     '</div>' +
                 '</div>' +
                 '<div class="hero-visual">' + heroTerm +
-                    '<span class="hero-term-glow"><i></i>3/3 pakiety · 11 ms</span>' +
+                    '<span class="hero-term-glow"><i></i>' + esc(T('3/3 pakiety · 11 ms', '3/3 packets · 11 ms')) + '</span>' +
                 '</div>' +
             '</section>' +
 
             '<div class="stats">' +
-                statCard(stats.done + ' <small>/ ' + stats.total + '</small>', 'ukończone lekcje') +
-                statCard(stats.percent + '<small>%</small>', 'postęp ścieżki') +
-                statCard(String(NQ.modules.length), 'modułów tematycznych') +
-                statCard(Math.round(stats.minutesDone) + ' <small>min</small>', 'czasu nauki') +
+                statCard(stats.done + ' <small>/ ' + stats.total + '</small>', T('ukończone lekcje', 'lessons completed')) +
+                statCard(stats.percent + '<small>%</small>', T('postęp ścieżki', 'path progress')) +
+                statCard(String(NQ.modules.length), T('modułów tematycznych', 'topic modules')) +
+                statCard(Math.round(stats.minutesDone) + ' <small>min</small>', T('czasu nauki', 'learning time')) +
             '</div>' +
 
             (stats.done > 0 && next ?
                 '<div class="continue-card">' +
                     '<span class="continue-icon">' + icon('bookOpen') + '</span>' +
                     '<div class="continue-text">' +
-                        '<div class="continue-kicker">Kontynuuj tam, gdzie skończyłeś</div>' +
+                        '<div class="continue-kicker">' + esc(T('Kontynuuj tam, gdzie skończyłeś', 'Pick up where you left off')) + '</div>' +
                         '<div class="continue-title">' + esc(next.title) + '</div>' +
                         '<div class="continue-sub">' + esc(NQ.moduleById(next.module).title) + ' · <span class="mono">' + next.minutes + ' min</span></div>' +
                     '</div>' +
-                    '<a class="btn btn-soft btn-sm" href="#/lekcja/' + next.id + '">' + icon('arrowRight') + 'Wróć do lekcji</a>' +
+                    '<a class="btn btn-soft btn-sm" href="#/lekcja/' + next.id + '">' + icon('arrowRight') + esc(T('Wróć do lekcji', 'Back to lesson')) + '</a>' +
                 '</div>' : '') +
 
             (last && last.id !== (next ? next.id : '') ?
                 '<div class="continue-card" style="border-color:var(--line)">' +
                     '<span class="continue-icon" style="background:var(--panel-3);color:var(--muted)">' + icon('clock') + '</span>' +
                     '<div class="continue-text">' +
-                        '<div class="continue-kicker" style="color:var(--muted)">Ostatnio otwierane</div>' +
+                        '<div class="continue-kicker" style="color:var(--muted)">' + esc(T('Ostatnio otwierane', 'Recently opened')) + '</div>' +
                         '<div class="continue-title">' + esc(last.title) + '</div>' +
                         '<div class="continue-sub">' + esc(NQ.moduleById(last.module).title) + '</div>' +
                     '</div>' +
-                    '<a class="btn btn-ghost btn-sm" href="#/lekcja/' + last.id + '">Otwórz</a>' +
+                    '<a class="btn btn-ghost btn-sm" href="#/lekcja/' + last.id + '">' + esc(T('Otwórz', 'Open')) + '</a>' +
                 '</div>' : '') +
 
             '<section class="section">' +
                 '<div class="section-head">' +
-                    '<div><span class="eyebrow">Program</span><h2>Ścieżka od zera do ninja</h2>' +
-                    '<p>Dwanaście modułów, które układają się w jedną historię: od pakietu w kablu po własne śledztwo sieciowe.</p></div>' +
-                    '<a class="section-link" href="#/sciezka">Pełna ścieżka' + icon('arrowRight') + '</a>' +
+                    '<div><span class="eyebrow">' + esc(T('Program', 'Curriculum')) + '</span><h2>' + esc(T('Ścieżka od zera do ninja', 'The path from zero to ninja')) + '</h2>' +
+                    '<p>' + esc(T('Dwanaście modułów, które układają się w jedną historię: od pakietu w kablu po własne śledztwo sieciowe.', 'Twelve modules that form one story: from a packet on the wire to your own network investigation.')) + '</p></div>' +
+                    '<a class="section-link" href="#/sciezka">' + esc(T('Pełna ścieżka', 'Full path')) + icon('arrowRight') + '</a>' +
                 '</div>' +
                 '<div class="module-grid">' + moduleCards + '</div>' +
             '</section>' +
 
             '<section class="section">' +
-                '<div class="section-head"><div><span class="eyebrow">Zasady gry</span><h2>Jak uczyć się z NetQuest</h2></div></div>' +
+                '<div class="section-head"><div><span class="eyebrow">' + esc(T('Zasady gry', 'Rules of the game')) + '</span><h2>' + esc(T('Jak uczyć się z NetQuest', 'How to learn with NetQuest')) + '</h2></div></div>' +
                 '<div class="feature-grid">' +
-                    '<div class="feature"><span class="icon-wrap">' + icon('terminal') + '</span><h3>Terminal bez magii</h3>' +
-                        '<p>Każde polecenie ma przykładowy wynik i wyjaśnienie, na co patrzeć: TTL, trasa, kod odpowiedzi, stan gniazda.</p></div>' +
-                    '<div class="feature"><span class="icon-wrap">' + icon('cpu') + '</span><h3>Routery jak w Cisco</h3>' +
-                        '<p>IOS, routing statyczny, NAT, ACL i VLAN. Te same pojęcia, które spotkasz na egzaminie CCNA i w firmowym sprzęcie.</p></div>' +
-                    '<div class="feature"><span class="icon-wrap">' + icon('shield') + '</span><h3>Teoria z rozwiązaniami</h3>' +
-                        '<p>Scenariusze awarii mają ukryte, kompletne rozwiązania. Klikasz „Pokaż rozwiązanie”, gdy chcesz sprawdzić tok myślenia.</p></div>' +
+                    '<div class="feature"><span class="icon-wrap">' + icon('terminal') + '</span><h3>' + esc(T('Terminal bez magii', 'Terminal without magic')) + '</h3>' +
+                        '<p>' + esc(T('Każde polecenie ma przykładowy wynik i wyjaśnienie, na co patrzeć: TTL, trasa, kod odpowiedzi, stan gniazda.', 'Every command comes with sample output and an explanation of what to look at: TTL, route, status code, socket state.')) + '</p></div>' +
+                    '<div class="feature"><span class="icon-wrap">' + icon('cpu') + '</span><h3>' + esc(T('Routery jak w Cisco', 'Routers like in Cisco')) + '</h3>' +
+                        '<p>' + esc(T('IOS, routing statyczny, NAT, ACL i VLAN. Te same pojęcia, które spotkasz na egzaminie CCNA i w firmowym sprzęcie.', 'IOS, static routing, NAT, ACL and VLAN. The same concepts you will meet on CCNA exams and in corporate hardware.')) + '</p></div>' +
+                    '<div class="feature"><span class="icon-wrap">' + icon('shield') + '</span><h3>' + esc(T('Teoria z rozwiązaniami', 'Theory with solutions')) + '</h3>' +
+                        '<p>' + esc(T('Scenariusze awarii mają ukryte, kompletne rozwiązania. Klikasz „Pokaż rozwiązanie”, gdy chcesz sprawdzić tok myślenia.', 'Failure scenarios have complete hidden solutions. Click "Show solution" when you want to check the reasoning.')) + '</p></div>' +
                 '</div>' +
             '</section>' +
 
             '<div class="note-strip">' + icon('info') +
-                '<div><strong>Zero sprawdzania komend.</strong> Ta platforma nie ocenia wpisywanych poleceń. Dostajesz teorię, realne wyniki i rozwiązania scenariuszy. Postęp czytania zapisuje się wyłącznie w Twojej przeglądarce.</div>' +
+                '<div>' + T('<strong>Zero sprawdzania komend.</strong> Ta platforma nie ocenia wpisywanych poleceń. Dostajesz teorię, realne wyniki i rozwiązania scenariuszy. Postęp czytania zapisuje się wyłącznie w Twojej przeglądarce.',
+                    '<strong>No command checking.</strong> This platform does not grade the commands you type. You get theory, real output and scenario solutions. Reading progress is saved only in your browser.') + '</div>' +
             '</div>' +
         '</div>';
     }
@@ -444,14 +458,14 @@
                 '<div class="path-head">' +
                     '<span class="module-icon">' + icon(module.icon) + '</span>' +
                     '<div class="path-head-main">' +
-                        '<div class="module-num">MODUŁ <strong>' + module.num + '</strong></div>' +
+                        '<div class="module-num">' + esc(T('MODUŁ', 'MODULE')) + ' <strong>' + module.num + '</strong></div>' +
                         '<h2>' + esc(module.title) + '</h2>' +
                         '<p>' + esc(module.description) + '</p>' +
                     '</div>' +
                     '<div class="path-head-side">' +
                         '<span class="mono">' + done + '/' + lessons.length + ' · ' + pct + '%</span>' +
                         '<span class="progress"><span class="progress-fill" style="width:' + pct + '%"></span></span>' +
-                        '<a class="section-link" href="#/modul/' + module.id + '">Otwórz' + icon('arrowRight') + '</a>' +
+                        '<a class="section-link" href="#/modul/' + module.id + '">' + esc(T('Otwórz', 'Open')) + icon('arrowRight') + '</a>' +
                     '</div>' +
                 '</div>' +
                 '<div class="lesson-list">' + lessons.map(function (lesson, index) {
@@ -462,10 +476,10 @@
 
         return '<div class="view">' +
             '<header class="cheat-head">' +
-                '<div><span class="eyebrow">' + icon('path') + 'Kompletny program</span>' +
-                    '<h1>Ścieżka od zera<br>do ninja sieci</h1>' +
-                    '<p>Przechodź moduły po kolei albo wskakuj w temat, który aktualnie rozwiązujesz. Każda lekcja kończy się praktyczną checklistą lub scenariuszem z rozwiązaniem.</p></div>' +
-                '<div class="cheat-count"><strong>' + stats.done + '/' + stats.total + '</strong><span>ukończone</span></div>' +
+                '<div><span class="eyebrow">' + icon('path') + esc(T('Kompletny program', 'Complete curriculum')) + '</span>' +
+                    '<h1>' + T('Ścieżka od zera<br>do ninja sieci', 'The path from zero<br>to network ninja') + '</h1>' +
+                    '<p>' + esc(T('Przechodź moduły po kolei albo wskakuj w temat, który aktualnie rozwiązujesz. Każda lekcja kończy się praktyczną checklistą lub scenariuszem z rozwiązaniem.', 'Go through the modules in order or jump into the topic you are dealing with right now. Every lesson ends with a practical checklist or a scenario with a solution.')) + '</p></div>' +
+                '<div class="cheat-count"><strong>' + stats.done + '/' + stats.total + '</strong><span>' + esc(T('ukończone', 'completed')) + '</span></div>' +
             '</header>' +
             blocks +
         '</div>';
@@ -483,23 +497,23 @@
             '<header class="module-hero">' +
                 '<div class="module-hero-top">' +
                     '<span class="module-icon">' + icon(module.icon) + '</span>' +
-                    '<div><div class="module-hero-kicker">Moduł <strong>' + module.num + '</strong> · ' + esc(module.tagline) + '</div>' +
+                    '<div><div class="module-hero-kicker">' + esc(T('Moduł', 'Module')) + ' <strong>' + module.num + '</strong> · ' + esc(module.tagline) + '</div>' +
                     '<h1>' + esc(module.title) + '</h1></div>' +
                 '</div>' +
                 '<p class="lead">' + esc(module.description) + '</p>' +
                 '<div class="module-hero-meta">' +
                     levelBadge(module.level) +
-                    '<span>' + icon('bookOpen') + ' ' + lessons.length + ' ' + NQ.plural(lessons.length, 'lekcja', 'lekcje', 'lekcji') + '</span>' +
+                    '<span>' + icon('bookOpen') + ' ' + lessons.length + ' ' + esc(T(NQ.plural(lessons.length, 'lekcja', 'lekcje', 'lekcji'), NQ.plural(lessons.length, 'lesson', 'lessons', 'lessons'))) + '</span>' +
                     '<span>' + icon('clock') + ' ' + minutes + ' min</span>' +
                     '<span class="progress"><span class="progress-fill" style="width:' + pct + '%"></span></span>' +
                     '<strong>' + done + ' / ' + lessons.length + '</strong>' +
                 '</div>' +
-                '<div class="outcome">' + icon('flag') + '<div><strong>Efekt modułu:</strong> <span>' + esc(module.outcome) + '</span></div></div>' +
+                '<div class="outcome">' + icon('flag') + '<div><strong>' + esc(T('Efekt modułu:', 'Module outcome:')) + '</strong> <span>' + esc(module.outcome) + '</span></div></div>' +
             '</header>' +
             '<div class="section-head">' +
-                '<div><span class="eyebrow">Lekcje</span><h2>Plan modułu</h2></div>' +
+                '<div><span class="eyebrow">' + esc(T('Lekcje', 'Lessons')) + '</span><h2>' + esc(T('Plan modułu', 'Module plan')) + '</h2></div>' +
                 (first ? '<a class="btn btn-primary btn-sm" href="#/lekcja/' + first.id + '">' + icon('arrowRight') +
-                    (done ? 'Kontynuuj moduł' : 'Zacznij moduł') + '</a>' : '') +
+                    esc(done ? T('Kontynuuj moduł', 'Continue module') : T('Zacznij moduł', 'Start module')) + '</a>' : '') +
             '</div>' +
             '<div class="lesson-list">' + lessons.map(function (lesson, index) {
                 return lessonRow(lesson, index, module);
@@ -538,37 +552,37 @@
 
         return '<div class="view" style="' + moduleColorStyle(module) + '">' +
             '<header class="lesson-head">' +
-                '<div class="lesson-kicker"><a href="#/modul/' + module.id + '">Moduł ' + module.num + ' · ' + esc(module.title) + '</a>' +
-                    '<span>·</span><span>Lekcja ' + (moduleIndex + 1) + '/' + lessons.length + '</span></div>' +
+                '<div class="lesson-kicker"><a href="#/modul/' + module.id + '">' + esc(T('Moduł ', 'Module ')) + module.num + ' · ' + esc(module.title) + '</a>' +
+                    '<span>·</span><span>' + esc(T('Lekcja ', 'Lesson ')) + (moduleIndex + 1) + '/' + lessons.length + '</span></div>' +
                 '<h1>' + esc(lesson.title) + '</h1>' +
                 '<p class="lesson-lead">' + esc(lesson.lead || lesson.summary) + '</p>' +
                 '<div class="lesson-meta">' +
                     levelBadge(lesson.level) +
-                    '<span>' + icon('clock') + ' ' + lesson.minutes + ' min czytania</span>' +
-                    '<span data-done-badge' + (done ? '' : ' hidden') + '>' + icon('checkCircle') + ' ukończona</span>' +
-                    '<span>' + icon('terminal') + ' przykłady terminala</span>' +
+                    '<span>' + icon('clock') + ' ' + lesson.minutes + ' ' + esc(T('min czytania', 'min read')) + '</span>' +
+                    '<span data-done-badge' + (done ? '' : ' hidden') + '>' + icon('checkCircle') + ' ' + esc(T('ukończona', 'completed')) + '</span>' +
+                    '<span>' + icon('terminal') + ' ' + esc(T('przykłady terminala', 'terminal examples')) + '</span>' +
                 '</div>' +
             '</header>' +
 
             (lesson.objectives && lesson.objectives.length ?
-                '<div class="objectives"><h2>' + icon('flag') + 'Po tej lekcji</h2><ul>' +
+                '<div class="objectives"><h2>' + icon('flag') + esc(T('Po tej lekcji', 'After this lesson')) + '</h2><ul>' +
                     lesson.objectives.map(function (item) { return '<li>' + item + '</li>'; }).join('') + '</ul></div>' : '') +
 
             '<div class="lesson-layout">' +
                 '<article class="lesson-body">' + blocks +
                     '<div class="lesson-finish">' +
                         '<div class="lesson-finish-top">' +
-                            '<div><h2>' + (done ? 'Lekcja ukończona' : 'Masz to za sobą?') + '</h2>' +
-                                '<p>' + (done ? 'Możesz wrócić do niej w każdej chwili. Postęp jest zapisany lokalnie.' : 'Oznacz lekcję jako ukończoną, aby śledzić postęp ścieżki.') + '</p></div>' +
+                            '<div><h2>' + esc(done ? T('Lekcja ukończona', 'Lesson completed') : T('Masz to za sobą?', 'Got it done?')) + '</h2>' +
+                                '<p>' + esc(done ? T('Możesz wrócić do niej w każdej chwili. Postęp jest zapisany lokalnie.', 'You can come back to it at any time. Progress is saved locally.') : T('Oznacz lekcję jako ukończoną, aby śledzić postęp ścieżki.', 'Mark the lesson as completed to track your path progress.')) + '</p></div>' +
                             '<button class="btn ' + (done ? 'btn-soft is-done' : 'btn-ghost') + '" type="button" data-complete="' + lesson.id + '">' +
-                                icon('check') + '<span>' + (done ? 'Ukończona' : 'Oznacz jako ukończoną') + '</span></button>' +
+                                icon('check') + '<span>' + esc(done ? T('Ukończona', 'Completed') : T('Oznacz jako ukończoną', 'Mark as completed')) + '</span></button>' +
                         '</div>' +
                     '</div>' +
-                    '<nav class="lesson-pager" aria-label="Poprzednia i następna lekcja">' +
+                    '<nav class="lesson-pager" aria-label="' + esc(T('Poprzednia i następna lekcja', 'Previous and next lesson')) + '">' +
                         (prev ? '<a class="pager-card prev" href="#/lekcja/' + prev.id + '">' + icon('arrowLeft') +
-                            '<span><span class="pager-label">Poprzednia</span><span class="pager-title">' + esc(prev.title) + '</span></span></a>' : '<span></span>') +
+                            '<span><span class="pager-label">' + esc(T('Poprzednia', 'Previous')) + '</span><span class="pager-title">' + esc(prev.title) + '</span></span></a>' : '<span></span>') +
                         (next ? '<a class="pager-card next" href="#/lekcja/' + next.id + '">' +
-                            '<span><span class="pager-label">Następna</span><span class="pager-title">' + esc(next.title) + '</span></span>' + icon('arrowRight') + '</a>' : '<span></span>') +
+                            '<span><span class="pager-label">' + esc(T('Następna', 'Next')) + '</span><span class="pager-title">' + esc(next.title) + '</span></span>' + icon('arrowRight') + '</a>' : '<span></span>') +
                     '</nav>' +
                 '</article>' +
                 renderToc(lesson) +
@@ -582,17 +596,17 @@
     function cheatsheetView() {
         return '<div class="view">' +
             '<header class="cheat-head">' +
-                '<div><span class="eyebrow">' + icon('terminal') + 'Szybka referencja</span>' +
-                    '<h1>Ściągawka poleceń</h1>' +
-                    '<p>Sprawdzone polecenia do diagnostyki sieci. Windows na pierwszym miejscu, obok wersje linuksowe i składnia IOS. Kliknij ikonę, aby skopiować.</p></div>' +
-                '<div class="cheat-count"><strong id="cheat-total">' + countCommands() + '</strong><span>poleceń</span></div>' +
+                '<div><span class="eyebrow">' + icon('terminal') + esc(T('Szybka referencja', 'Quick reference')) + '</span>' +
+                    '<h1>' + esc(T('Ściągawka poleceń', 'Command cheatsheet')) + '</h1>' +
+                    '<p>' + esc(T('Sprawdzone polecenia do diagnostyki sieci. Windows na pierwszym miejscu, obok wersje linuksowe i składnia IOS. Kliknij ikonę, aby skopiować.', 'Tested commands for network diagnostics. Windows comes first, alongside Linux versions and IOS syntax. Click the icon to copy.')) + '</p></div>' +
+                '<div class="cheat-count"><strong id="cheat-total">' + countCommands() + '</strong><span>' + esc(T('poleceń', 'commands')) + '</span></div>' +
             '</header>' +
             '<div class="cheat-controls">' +
                 '<label class="cheat-search">' + icon('search') +
-                    '<input type="search" id="cheat-query" placeholder="Filtruj: ping, dns, port, nat, vlan…" autocomplete="off" aria-label="Filtruj polecenia">' +
+                    '<input type="search" id="cheat-query" placeholder="' + esc(T('Filtruj: ping, dns, port, nat, vlan…', 'Filter: ping, dns, port, nat, vlan…')) + '" autocomplete="off" aria-label="' + esc(T('Filtruj polecenia', 'Filter commands')) + '">' +
                 '</label>' +
-                '<div class="chips" role="group" aria-label="Filtr systemu">' +
-                    cheatChip('all', 'Wszystko') + cheatChip('windows', 'Windows') +
+                '<div class="chips" role="group" aria-label="' + esc(T('Filtr systemu', 'System filter')) + '">' +
+                    cheatChip('all', T('Wszystko', 'All')) + cheatChip('windows', 'Windows') +
                     cheatChip('linux', 'Linux') + cheatChip('ios', 'IOS') +
                 '</div>' +
             '</div>' +
@@ -627,18 +641,18 @@
             '</section>';
         }).join('');
         if (!visible) {
-            return '<div class="cheat-empty">Brak poleceń dla tego filtra. Spróbuj innej frazy albo zmień system.</div>';
+            return '<div class="cheat-empty">' + esc(T('Brak poleceń dla tego filtra. Spróbuj innej frazy albo zmień system.', 'No commands match this filter. Try another phrase or switch the system.')) + '</div>';
         }
         return html;
     }
 
     function commandCard(item) {
-        var osLabel = item.os === 'both' ? 'Oba' : (item.os === 'linux' ? 'Linux' : (item.os === 'ios' ? 'IOS' : 'Windows'));
+        var osLabel = item.os === 'both' ? T('Oba', 'Both') : (item.os === 'linux' ? 'Linux' : (item.os === 'ios' ? 'IOS' : 'Windows'));
         var osClass = item.os === 'linux' ? 'linux' : (item.os === 'ios' ? 'ios' : (item.os === 'both' ? 'both' : ''));
         return '<div class="cmd-card" data-cmd-card>' +
             '<div class="cmd-card-top"><code>' + esc(item.cmd) + '</code>' +
                 '<span class="os-tag ' + osClass + '">' + osLabel + '</span>' +
-                '<button class="cmd-copy" type="button" data-copy-cmd aria-label="Kopiuj polecenie">' + icon('copy') + '</button></div>' +
+                '<button class="cmd-copy" type="button" data-copy-cmd aria-label="' + esc(T('Kopiuj polecenie', 'Copy command')) + '">' + icon('copy') + '</button></div>' +
             '<p>' + item.desc + '</p>' +
         '</div>';
     }
@@ -752,7 +766,7 @@
         searchState.results = results;
         searchState.selected = Math.min(searchState.selected, Math.max(0, results.length - 1));
         if (!results.length) {
-            box.innerHTML = '<div class="search-empty">Nic nie znaleziono. Spróbuj: ping, dns, nat, vlan, mtu.</div>';
+            box.innerHTML = '<div class="search-empty">' + esc(T('Nic nie znaleziono. Spróbuj: ping, dns, nat, vlan, mtu.', 'Nothing found. Try: ping, dns, nat, vlan, mtu.')) + '</div>';
             return;
         }
         box.innerHTML = results.map(function (result, index) {
@@ -789,15 +803,15 @@
         overlay.id = 'search-overlay';
         overlay.setAttribute('role', 'dialog');
         overlay.setAttribute('aria-modal', 'true');
-        overlay.setAttribute('aria-label', 'Wyszukiwarka lekcji');
+        overlay.setAttribute('aria-label', T('Wyszukiwarka lekcji', 'Lesson search'));
         overlay.innerHTML = '<div class="search-panel">' +
             '<div class="search-field">' + icon('search') +
-                '<input id="search-input" type="search" placeholder="Szukaj lekcji, poleceń, pojęć…" autocomplete="off" aria-label="Szukaj">' +
-                '<button class="icon-btn search-close" type="button" data-close-search aria-label="Zamknij">' + icon('close') + '</button>' +
+                '<input id="search-input" type="search" placeholder="' + esc(T('Szukaj lekcji, poleceń, pojęć…', 'Search lessons, commands, concepts…')) + '" autocomplete="off" aria-label="' + esc(T('Szukaj', 'Search')) + '">' +
+                '<button class="icon-btn search-close" type="button" data-close-search aria-label="' + esc(T('Zamknij', 'Close')) + '">' + icon('close') + '</button>' +
             '</div>' +
-            '<div class="search-results" id="search-results" role="listbox" aria-label="Wyniki wyszukiwania"></div>' +
-            '<div class="search-foot"><span><span class="kbd">↑</span><span class="kbd">↓</span> wybór</span>' +
-                '<span><span class="kbd">Enter</span> otwórz</span><span><span class="kbd">Esc</span> zamknij</span></div>' +
+            '<div class="search-results" id="search-results" role="listbox" aria-label="' + esc(T('Wyniki wyszukiwania', 'Search results')) + '"></div>' +
+            '<div class="search-foot"><span><span class="kbd">↑</span><span class="kbd">↓</span> ' + esc(T('wybór', 'select')) + '</span>' +
+                '<span><span class="kbd">Enter</span> ' + esc(T('otwórz', 'open')) + '</span><span><span class="kbd">Esc</span> ' + esc(T('zamknij', 'close')) + '</span></div>' +
         '</div>';
         document.body.appendChild(overlay);
 
@@ -860,40 +874,43 @@
 
         if (current.name === 'dashboard') {
             main.innerHTML = dashboardView();
-            setCrumbs([{ label: 'Pulpit' }]);
-            document.title = 'NetQuest — akademia sieci';
+            setCrumbs([{ label: T('Pulpit', 'Dashboard') }]);
+            document.title = T('NetQuest — akademia sieci', 'NetQuest — network academy');
         } else if (current.name === 'path') {
             main.innerHTML = pathView();
-            setCrumbs([{ label: 'Pulpit', href: '#/' }, { label: 'Ścieżka nauki' }]);
-            document.title = 'Ścieżka nauki — NetQuest';
+            setCrumbs([{ label: T('Pulpit', 'Dashboard'), href: '#/' }, { label: T('Ścieżka nauki', 'Learning path') }]);
+            document.title = T('Ścieżka nauki — NetQuest', 'Learning path — NetQuest');
         } else if (current.name === 'module') {
             var module = NQ.moduleById(current.id);
             if (module) {
                 main.innerHTML = moduleView(module);
-                setCrumbs([{ label: 'Pulpit', href: '#/' }, { label: 'Ścieżka', href: '#/sciezka' }, { label: module.title }]);
+                setCrumbs([{ label: T('Pulpit', 'Dashboard'), href: '#/' }, { label: T('Ścieżka', 'Path'), href: '#/sciezka' }, { label: module.title }]);
                 document.title = module.title + ' — NetQuest';
             } else {
-                main.innerHTML = notFoundView(); setCrumbs([{ label: 'Nie znaleziono' }]);
+                main.innerHTML = notFoundView(); setCrumbs([{ label: T('Nie znaleziono', 'Not found') }]);
+                document.title = T('Nie znaleziono — NetQuest', 'Not found — NetQuest');
             }
         } else if (current.name === 'lesson') {
             var lesson = NQ.findLesson(current.id);
             if (lesson) {
                 var moduleOfLesson = NQ.moduleById(lesson.module);
                 main.innerHTML = lessonView(lesson);
-                setCrumbs([{ label: 'Pulpit', href: '#/' }, { label: moduleOfLesson.title, href: '#/modul/' + moduleOfLesson.id, class: 'hide-sm' }, { label: lesson.title }]);
+                setCrumbs([{ label: T('Pulpit', 'Dashboard'), href: '#/' }, { label: moduleOfLesson.title, href: '#/modul/' + moduleOfLesson.id, class: 'hide-sm' }, { label: lesson.title }]);
                 document.title = lesson.title + ' — NetQuest';
                 initToc(lesson);
             } else {
-                main.innerHTML = notFoundView(); setCrumbs([{ label: 'Nie znaleziono' }]);
+                main.innerHTML = notFoundView(); setCrumbs([{ label: T('Nie znaleziono', 'Not found') }]);
+                document.title = T('Nie znaleziono — NetQuest', 'Not found — NetQuest');
             }
         } else if (current.name === 'cheatsheet') {
             main.innerHTML = cheatsheetView();
-            setCrumbs([{ label: 'Pulpit', href: '#/' }, { label: 'Ściągawka poleceń' }]);
-            document.title = 'Ściągawka poleceń — NetQuest';
+            setCrumbs([{ label: T('Pulpit', 'Dashboard'), href: '#/' }, { label: T('Ściągawka poleceń', 'Command cheatsheet') }]);
+            document.title = T('Ściągawka poleceń — NetQuest', 'Command cheatsheet — NetQuest');
             bindCheatsheet();
         } else {
             main.innerHTML = notFoundView();
-            setCrumbs([{ label: 'Nie znaleziono' }]);
+            setCrumbs([{ label: T('Nie znaleziono', 'Not found') }]);
+            document.title = T('Nie znaleziono — NetQuest', 'Not found — NetQuest');
         }
 
         updateActiveNav();
@@ -903,8 +920,8 @@
 
     function notFoundView() {
         return '<div class="view"><div class="cheat-empty" style="padding:80px 20px">' +
-            '<h1 style="font-size:32px;margin-bottom:10px">Nie ma takiej strony</h1>' +
-            '<p>Wróć na <a href="#/" style="color:var(--accent)">pulpit</a> albo skorzystaj z wyszukiwarki.</p></div></div>';
+            '<h1 style="font-size:32px;margin-bottom:10px">' + esc(T('Nie ma takiej strony', 'Page not found')) + '</h1>' +
+            '<p>' + T('Wróć na <a href="#/" style="color:var(--accent)">pulpit</a> albo skorzystaj z wyszukiwarki.', 'Go back to the <a href="#/" style="color:var(--accent)">dashboard</a> or use the search.') + '</p></div></div>';
     }
 
     function initToc(lesson) {
@@ -960,10 +977,10 @@
                 return;
             }
             if (event.target.closest('[data-reset]')) {
-                if (window.confirm('Usunąć cały postęp i checklisty? Tej operacji nie można cofnąć.')) {
+                if (window.confirm(T('Usunąć cały postęp i checklisty? Tej operacji nie można cofnąć.', 'Delete all progress and checklists? This cannot be undone.'))) {
                     Store.reset();
                     route();
-                    toast('Postęp został wyczyszczony');
+                    toast(T('Postęp został wyczyszczony', 'Progress cleared'));
                 }
                 return;
             }
@@ -972,7 +989,7 @@
                 var lessonId = complete.getAttribute('data-complete');
                 var isDone = Store.toggleComplete(lessonId);
                 updateCompleteUi(lessonId, isDone);
-                toast(isDone ? 'Lekcja ukończona. Dobra robota.' : 'Cofnięto oznaczenie lekcji');
+                toast(isDone ? T('Lekcja ukończona. Dobra robota.', 'Lesson completed. Well done.') : T('Cofnięto oznaczenie lekcji', 'Lesson completion removed'));
                 return;
             }
             var copyBtn = event.target.closest('[data-copy-cmd]');
@@ -1048,6 +1065,18 @@
         document.addEventListener('nq:change', function () {
             updateSidebar();
         });
+
+        document.addEventListener('nq:langchange', function () {
+            closeSearch();
+            var overlay = document.getElementById('search-overlay');
+            if (overlay) overlay.remove();
+            searchIndex = null;
+            app.innerHTML = shellHtml();
+            bindSearchModal();
+            updateSidebar();
+            route();
+            if (NQ.syncLangButtons) NQ.syncLangButtons();
+        });
     }
 
     function updateCompleteUi(lessonId, isDone) {
@@ -1056,17 +1085,17 @@
             button.classList.toggle('btn-soft', isDone);
             button.classList.toggle('is-done', isDone);
             button.classList.toggle('btn-ghost', !isDone);
-            button.innerHTML = icon('check') + '<span>' + (isDone ? 'Ukończona' : 'Oznacz jako ukończoną') + '</span>';
+            button.innerHTML = icon('check') + '<span>' + esc(isDone ? T('Ukończona', 'Completed') : T('Oznacz jako ukończoną', 'Mark as completed')) + '</span>';
         }
         var badge = document.querySelector('[data-done-badge]');
         if (badge) badge.hidden = !isDone;
         var title = document.querySelector('.lesson-finish h2');
-        if (title) title.textContent = isDone ? 'Lekcja ukończona' : 'Masz to za sobą?';
+        if (title) title.textContent = isDone ? T('Lekcja ukończona', 'Lesson completed') : T('Masz to za sobą?', 'Got it done?');
         var copy = document.querySelector('.lesson-finish p');
         if (copy) {
             copy.textContent = isDone
-                ? 'Możesz wrócić do niej w każdej chwili. Postęp jest zapisany lokalnie.'
-                : 'Oznacz lekcję jako ukończoną, aby śledzić postęp ścieżki.';
+                ? T('Możesz wrócić do niej w każdej chwili. Postęp jest zapisany lokalnie.', 'You can come back to it at any time. Progress is saved locally.')
+                : T('Oznacz lekcję jako ukończoną, aby śledzić postęp ścieżki.', 'Mark the lesson as completed to track your path progress.');
         }
         updateSidebar();
     }
@@ -1078,6 +1107,7 @@
         bindSearchModal();
         bindGlobalEvents();
         updateSidebar();
+        if (NQ.syncLangButtons) NQ.syncLangButtons();
         route();
     }
 
